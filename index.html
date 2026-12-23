@@ -1,0 +1,872 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Phone Scam Detection Hub — Cek Nomor Spam & Penipuan</title>
+<meta name="description" content="Phone Scam Detection Hub — cek nomor spam dan penipuan dengan Truecaller, Hiya, Should I Answer, tellows, WhoCallsMe, panduan Google Phone & Samsung Smart Call, serta pelaporan FTC/FCC. 100% client-side, nomor tidak disimpan." />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Phone Scam Detection Hub" />
+<meta property="og:description" content="Satu nomor, semua alat cek spam & penipuan. Tanpa backend, tanpa API key, nomor tidak disimpan." />
+<meta name="twitter:card" content="summary" />
+
+<style>
+  :root{
+    --bg:#0a0a0b; --bg2:#101012; --panel:#151517; --panel2:#1b1b1e;
+    --line:#28282d; --line2:#35353c;
+    --text:#f4f4f5; --muted:#a7a7b0; --faint:#74747f;
+    --red:#e8262f; --red2:#ff4048; --red-dim:rgba(232,38,47,.12);
+    --green:#3ecf7a; --amber:#f5b83d;
+    --radius:14px;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);
+    line-height:1.55;-webkit-font-smoothing:antialiased;
+    padding-bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 84px);
+    background-image:
+      linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
+    background-size:44px 44px;
+  }
+  button,select,input{font:inherit}
+  button{cursor:pointer}
+  a{color:var(--red2)}
+  :focus-visible{outline:2px solid var(--red2);outline-offset:2px;border-radius:6px}
+
+  .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+  .topbar{border-top:3px solid var(--red);background:rgba(10,10,11,.85)}
+  .topbar-in{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 0;font-family:var(--mono);font-size:12px;color:var(--muted);letter-spacing:.02em}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--red);flex:none;box-shadow:0 0 0 4px var(--red-dim)}
+  .topbar-in .sep{color:var(--faint)}
+  .topbar-in .right{margin-left:auto;color:var(--faint)}
+
+  header.hero{padding:34px 0 8px}
+  h1{margin:0;font-size:clamp(30px,5.4vw,48px);line-height:1.08;letter-spacing:-.02em;font-weight:800}
+  h1 .accent{color:var(--red2)}
+  .lede{margin:12px 0 0;max-width:680px;color:var(--muted);font-size:16px}
+  .lede strong{color:var(--text);font-weight:600}
+
+  /* ---------- Panel input ---------- */
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-top:26px}
+  .panel-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  .panel-head h2{margin:0;font-size:15px;font-weight:700;letter-spacing:.01em}
+  .panel-head span{font-family:var(--mono);font-size:12px;color:var(--faint)}
+  .input-row{display:flex;gap:10px;flex-wrap:wrap}
+  .field-cc{flex:0 0 auto}
+  select,input[type="tel"]{
+    background:var(--bg2);border:1px solid var(--line2);color:var(--text);
+    border-radius:10px;padding:0 14px;min-height:52px;font-size:16px;
+  }
+  select{min-width:158px}
+  .field-num{flex:1 1 260px;position:relative}
+  input[type="tel"]{width:100%;font-family:var(--mono);letter-spacing:.03em;padding-right:46px}
+  input[type="tel"]::placeholder{color:var(--faint)}
+  select:focus,input[type="tel"]:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3px var(--red-dim)}
+  .clear-btn{
+    position:absolute;right:6px;top:50%;transform:translateY(-50%);
+    width:38px;height:38px;border:none;border-radius:8px;background:transparent;
+    color:var(--muted);font-size:18px;line-height:1;display:none;align-items:center;justify-content:center;
+  }
+  .clear-btn:hover{background:var(--panel2);color:var(--text)}
+  .clear-btn.show{display:flex}
+  .hint{margin:10px 0 0;font-size:13px;color:var(--faint)}
+  .hint code{font-family:var(--mono);color:var(--muted);background:var(--bg2);border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-size:12px}
+
+  .preview{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}
+  .pv{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}
+  .pv label{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-bottom:5px}
+  .pv .val{font-family:var(--mono);font-size:16px;font-weight:600;word-break:break-all}
+  .pv .val.empty{color:var(--faint);font-weight:400}
+  .pv .sub{font-size:12.5px;color:var(--muted);margin-top:3px}
+  .status{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:600}
+  .status::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--faint);flex:none}
+  .status.ok{color:var(--green)} .status.ok::before{background:var(--green)}
+  .status.warn{color:var(--amber)} .status.warn::before{background:var(--amber)}
+  .status.bad{color:var(--red2)} .status.bad::before{background:var(--red)}
+  .flags{display:flex;flex-wrap:wrap;gap:6px}
+  .flag{font-size:12px;font-weight:600;color:var(--amber);border:1px solid rgba(245,184,61,.4);background:rgba(245,184,61,.08);border-radius:999px;padding:3px 10px}
+  .flag.none{color:var(--muted);border-color:var(--line2);background:transparent;font-weight:500}
+  .pv-note{grid-column:1/-1;font-size:12.5px;color:var(--faint);margin:0}
+
+  /* ---------- Toolbar ---------- */
+  .toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:30px 0 6px}
+  .toolbar h2{margin:0;font-size:20px;font-weight:750;letter-spacing:-.01em;margin-right:auto}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}
+  .chip{
+    min-height:40px;padding:8px 16px;border-radius:999px;border:1px solid var(--line2);
+    background:transparent;color:var(--muted);font-size:14px;font-weight:600;
+  }
+  .chip .n{font-family:var(--mono);font-size:12px;color:var(--faint);margin-left:5px}
+  .chip:hover{color:var(--text);border-color:var(--faint)}
+  .chip[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}
+  .chip[aria-pressed="true"] .n{color:rgba(255,255,255,.75)}
+  .btn{
+    min-height:44px;padding:10px 18px;border-radius:10px;border:1px solid var(--line2);
+    background:var(--panel2);color:var(--text);font-size:14.5px;font-weight:650;
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;
+  }
+  .btn:hover{border-color:var(--faint)}
+  .btn.primary{background:var(--red);border-color:var(--red);color:#fff}
+  .btn.primary:hover{background:var(--red2)}
+  .btn.ghost{background:transparent}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .sel-count{font-family:var(--mono);font-size:13px;color:var(--muted)}
+  .sel-count b{color:var(--red2)}
+
+  /* ---------- Cards ---------- */
+  .cat{margin-top:30px}
+  .cat.hidden{display:none}
+  .cat-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:10px}
+  .cat-head h3{margin:0;font-size:16px;font-weight:750}
+  .cat-head p{margin:0;color:var(--faint);font-size:13.5px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+  .card{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px;display:flex;flex-direction:column;gap:10px;transition:border-color .15s;
+  }
+  .card:hover{border-color:var(--line2)}
+  .card.selected{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+  .card-top{display:flex;align-items:flex-start;gap:12px}
+  .mono-badge{
+    width:44px;height:44px;flex:none;border-radius:10px;background:var(--bg2);
+    border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;
+    font-family:var(--mono);font-weight:700;font-size:15px;color:var(--red2);letter-spacing:.02em;
+  }
+  .card h4{margin:1px 0 2px;font-size:16.5px;font-weight:750;line-height:1.25}
+  .card .kind{font-family:var(--mono);font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--faint)}
+  .pick{margin-left:auto;flex:none;display:flex;align-items:center;justify-content:center;width:40px;height:40px;margin-top:-6px;margin-right:-8px;cursor:pointer;border-radius:9px}
+  .pick:hover{background:var(--panel2)}
+  .pick input{width:21px;height:21px;accent-color:var(--red);cursor:pointer;margin:0}
+  .card p.desc{margin:0;color:var(--muted);font-size:14px;flex:1}
+  .card p.note{margin:0;font-size:12.5px;color:var(--amber)}
+  .card .domain{font-family:var(--mono);font-size:12px;color:var(--faint);word-break:break-all}
+  .card .btn{width:100%}
+  .card .btn[aria-disabled="true"]{opacity:.45}
+
+  /* ---------- Disclaimer & tips ---------- */
+  .disclaimer{
+    margin-top:38px;border:1px solid rgba(232,38,47,.45);background:var(--red-dim);
+    border-radius:var(--radius);padding:20px;
+  }
+  .disclaimer h3{margin:0 0 8px;font-size:15.5px;color:var(--red2)}
+  .disclaimer p{margin:0;color:#e8d9da;font-size:14.5px}
+  .disclaimer p + p{margin-top:8px}
+  .tips{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:14px}
+  .tip{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+  .tip h4{margin:0 0 6px;font-size:15px}
+  .tip p{margin:0;color:var(--muted);font-size:14px}
+  footer{margin-top:36px;padding:20px 0 8px;border-top:1px solid var(--line);color:var(--faint);font-size:13px;display:flex;gap:10px;flex-wrap:wrap}
+  footer .right{margin-left:auto;font-family:var(--mono);font-size:12px}
+
+  /* ---------- Sticky action bar ---------- */
+  .actionbar{
+    position:fixed;left:0;right:0;bottom:0;z-index:40;
+    background:rgba(13,13,15,.94);backdrop-filter:blur(10px);border-top:1px solid var(--line2);
+    padding:12px 20px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  }
+  .actionbar-in{max-width:1120px;margin:0 auto;display:flex;align-items:center;gap:12px}
+  .actionbar .info{min-width:0}
+  .actionbar .info b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .actionbar .info span{font-size:12.5px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+  .actionbar .btn{margin-left:auto;flex:none;min-height:50px;padding:12px 22px;font-size:15px}
+
+  /* ---------- Modal & toast ---------- */
+  .overlay{
+    position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.72);
+    display:none;align-items:flex-end;justify-content:center;padding:0;
+  }
+  .overlay.open{display:flex}
+  .modal{
+    background:var(--panel);border:1px solid var(--line2);border-radius:18px 18px 0 0;
+    width:100%;max-width:680px;max-height:88dvh;overflow-y:auto;padding:24px 22px calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  }
+  @media(min-width:700px){
+    .overlay{align-items:center;padding:24px}
+    .modal{border-radius:18px;padding-bottom:24px}
+  }
+  .modal-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:6px}
+  .modal-head h3{margin:0;font-size:19px;font-weight:750;flex:1}
+  .x-btn{width:40px;height:40px;flex:none;border:1px solid var(--line2);background:var(--panel2);color:var(--text);border-radius:10px;font-size:17px;line-height:1}
+  .guide{border-top:1px solid var(--line);padding:18px 0 4px;margin-top:14px}
+  .guide:first-of-type{border-top:none;margin-top:4px}
+  .guide h4{margin:0 0 4px;font-size:16px}
+  .guide .g-kind{font-family:var(--mono);font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--faint)}
+  .guide ol{margin:12px 0;padding-left:22px;color:var(--muted);font-size:14.5px}
+  .guide ol li{margin-bottom:7px}
+  .guide ol li::marker{color:var(--red2);font-weight:700}
+  .guide .g-note{font-size:13.5px;color:var(--amber);margin:10px 0}
+  .guide .g-links{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 8px}
+  .guide .g-links .btn{min-height:42px;padding:8px 14px;font-size:13.5px}
+  .blocked-list{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+  .blocked-list a{
+    display:flex;justify-content:space-between;gap:10px;align-items:center;
+    background:var(--bg2);border:1px solid var(--line2);border-radius:10px;
+    padding:12px 14px;color:var(--text);text-decoration:none;font-weight:650;font-size:14.5px;min-height:48px;
+  }
+  .blocked-list a span{font-family:var(--mono);font-size:12px;color:var(--faint);font-weight:400;word-break:break-all;text-align:right}
+  .toast{
+    position:fixed;left:50%;transform:translate(-50%,16px);z-index:70;
+    bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:#1f1f23;border:1px solid var(--line2);color:var(--text);
+    border-radius:11px;padding:12px 18px;font-size:14px;font-weight:600;
+    opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:calc(100vw - 32px);text-align:center;
+    box-shadow:0 12px 32px rgba(0,0,0,.5);
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .toast.err{border-color:rgba(232,38,47,.6)}
+
+  @media(max-width:900px){ .grid{grid-template-columns:repeat(2,1fr)} .preview{grid-template-columns:repeat(2,1fr)} }
+  @media(max-width:600px){
+    .wrap{padding:0 16px}
+    header.hero{padding-top:24px}
+    .grid{grid-template-columns:1fr}
+    .tips{grid-template-columns:1fr}
+    .panel{padding:16px}
+    .pv{padding:11px 12px}
+    .pv .val{font-size:13.5px}
+    select{min-width:0;width:100%}
+    .field-cc{flex:1 1 100%}
+    .toolbar h2{width:100%}
+    .actionbar{padding-left:16px;padding-right:16px}
+    .actionbar-in{gap:10px}
+    .actionbar .info{flex:1}
+    .actionbar .info b{white-space:normal;font-size:13.5px;line-height:1.3}
+    .actionbar .info span{display:none}
+    .actionbar .btn{padding:12px 14px;font-size:14px}
+    .topbar-in .right{display:none}
+    .topbar-in .sep{display:none}
+  }
+  @media(prefers-reduced-motion:reduce){ *{transition:none!important;scroll-behavior:auto!important} }
+</style>
+</head>
+<body>
+
+<div class="topbar"><div class="wrap topbar-in">
+  <span class="dot" aria-hidden="true"></span>
+  <span>DASHBOARD INVESTIGASI NOMOR</span><span class="sep">/</span><span>100% client-side</span>
+  <span class="sep">/</span><span>tanpa API key</span>
+  <span class="right">nomor tidak disimpan di halaman ini</span>
+</div></div>
+
+<div class="wrap">
+  <header class="hero">
+    <h1>Phone Scam<br />Detection <span class="accent">Hub</span></h1>
+    <p class="lede">Satu nomor, sembilan jalur pengecekan. Masukkan nomor mencurigakan, pilih tool yang mau dipakai, lalu <strong>jalankan sekaligus</strong> — hasil dibuka langsung di situs resmi masing-masing layanan.</p>
+  </header>
+
+  <!-- ===== Input nomor ===== -->
+  <section class="panel" aria-labelledby="input-title">
+    <div class="panel-head">
+      <h2 id="input-title">1 · Nomor yang mau dicek</h2>
+      <span>format dinormalisasi otomatis</span>
+    </div>
+    <div class="input-row">
+      <div class="field-cc">
+        <label class="sr-only" for="cc" style="position:absolute;left:-9999px">Kode negara default</label>
+        <select id="cc" aria-label="Kode negara default">
+          <option value="62" selected>+62 · Indonesia</option>
+          <option value="1">+1 · Amerika Serikat</option>
+        </select>
+      </div>
+      <div class="field-num">
+        <label for="phone" style="position:absolute;left:-9999px">Nomor telepon</label>
+        <input type="tel" id="phone" inputmode="tel" autocomplete="off" spellcheck="false"
+               placeholder="0812-3456-7890" aria-describedby="phone-hint" />
+        <button type="button" class="clear-btn" id="clearBtn" aria-label="Hapus nomor">×</button>
+      </div>
+      <button type="button" class="btn" id="copyBtn">Copy Nomor Terformat</button>
+    </div>
+    <p class="hint" id="phone-hint">Format bebas diterima: <code>0812 3456 7890</code> <code>+62-812-3456-7890</code> <code>0062 812…</code> <code>(415) 555-0132</code> — spasi, strip, titik, dan tanda kurung dibuang otomatis.</p>
+
+    <div class="preview" aria-live="polite">
+      <div class="pv">
+        <label>Format E.164</label>
+        <div class="val empty" id="pvE164">—</div>
+        <div class="sub" id="pvCountry">menunggu nomor</div>
+      </div>
+      <div class="pv">
+        <label>Format Nasional</label>
+        <div class="val empty" id="pvNational">—</div>
+        <div class="sub" id="pvDigits">&nbsp;</div>
+      </div>
+      <div class="pv">
+        <label>Status Validitas</label>
+        <div><span class="status" id="pvStatus">Menunggu nomor</span></div>
+        <div class="sub" id="pvStatusSub">cek pola dasar, bukan cek aktif/tidak</div>
+      </div>
+      <div class="pv">
+        <label>Pola Lokal Terdeteksi</label>
+        <div class="flags" id="pvFlags"><span class="flag none">—</span></div>
+      </div>
+      <p class="pv-note">Pola lokal di atas hanya penanda bentuk nomor (toll-free, premium, digit berulang, dsb.) yang dihitung di browser kamu. <strong style="color:var(--muted)">Ini bukan skor spam</strong> dan bukan bukti nomor aman atau berbahaya.</p>
+    </div>
+  </section>
+
+  <!-- ===== Toolbar ===== -->
+  <div class="toolbar">
+    <h2>2 · Pilih tool pengecekan</h2>
+    <span class="sel-count" id="selCount"><b>0</b> tool terpilih</span>
+    <button type="button" class="btn ghost" id="selectAllBtn">Select All</button>
+    <button type="button" class="btn ghost" id="resetBtn">Reset Pilihan</button>
+  </div>
+  <div class="filters" id="filters" role="group" aria-label="Filter kategori tool"></div>
+
+  <main id="catalog"></main>
+
+  <!-- ===== Disclaimer ===== -->
+  <section class="disclaimer" aria-labelledby="disc-title">
+    <h3 id="disc-title">⚠ Catatan keamanan — baca sebelum percaya hasil</h3>
+    <p><strong>Caller ID bisa dipalsukan (spoofing).</strong> Penipu dapat menampilkan nomor orang lain, nomor bank, atau nomor instansi resmi di layar HP kamu. Skor spam yang bersih <strong>tidak menjamin</strong> peneleponnya asli, dan nomor yang terlihat “resmi” tetap bisa jadi penipu.</p>
+    <p>Halaman ini <strong>tidak menyimpan nomor</strong> yang kamu ketik — tidak ada server, database, maupun penyimpanan lokal. Nomor hanya ikut terkirim ke situs tool yang kamu buka sendiri (mis. Truecaller, tellows), jadi perlakukan seperti kamu mengetiknya langsung di situs tersebut.</p>
+  </section>
+
+  <div class="tips">
+    <div class="tip">
+      <h4>Mengaku bank / polisi / kurir?</h4>
+      <p>Tutup teleponnya, lalu hubungi balik lewat nomor resmi di kartu, aplikasi, atau situs resmi — jangan pakai nomor yang diberikan penelepon. Bank dan polisi tidak meminta PIN, OTP, atau transfer “rekening penampungan”.</p>
+    </div>
+    <div class="tip">
+      <h4>Diminta kode OTP atau klik tautan?</h4>
+      <p>Itu tanda bahaya paling jelas. OTP hanya untuk kamu; siapa pun yang memintanya sedang mencoba mengambil alih akunmu, seberapa pun meyakinkannya cerita mereka.</p>
+    </div>
+    <div class="tip">
+      <h4>Nomor asing, sekali dering lalu mati?</h4>
+      <p>Jangan telepon balik. Pola “wangiri” memancing kamu menelepon nomor premium berbiaya mahal. Blokir saja dari riwayat panggilan.</p>
+    </div>
+    <div class="tip">
+      <h4>Sudah terlanjur transfer?</h4>
+      <p>Segera hubungi bank untuk minta pemblokiran/pembekuan, simpan bukti chat dan mutasi, lalu laporkan ke polisi. Kecepatan melapor menentukan peluang dana kembali.</p>
+    </div>
+  </div>
+
+  <footer>
+    <span>Phone Scam Detection Hub — satu file HTML, bisa di-hosting gratis di GitHub Pages / Vercel / Cloudflare Pages.</span>
+    <span class="right">tanpa backend · tanpa database · tanpa API key</span>
+  </footer>
+</div>
+
+<!-- ===== Sticky action bar ===== -->
+<div class="actionbar">
+  <div class="actionbar-in">
+    <div class="info">
+      <b id="barTitle">Belum ada tool terpilih</b>
+      <span id="barSub">Centang tool di kartu, atau tekan Select All</span>
+    </div>
+    <button type="button" class="btn primary" id="runBtn" disabled>Jalankan Tool Terpilih</button>
+  </div>
+</div>
+
+<!-- ===== Modal ===== -->
+<div class="overlay" id="overlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <h3 id="modalTitle">Panduan</h3>
+      <button type="button" class="x-btn" id="modalClose" aria-label="Tutup">×</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ================= Data tool ================= */
+  var CATEGORIES = [
+    { id:"spam",    name:"Cek Spam & Identifikasi Penelepon", desc:"Cari reputasi & laporan komunitas untuk nomor ini" },
+    { id:"builtin", name:"Fitur Bawaan HP (Panduan & Cek)",   desc:"Aktifkan peringatan spam langsung di HP kamu" },
+    { id:"report",  name:"Pelaporan Resmi (Khusus AS)",       desc:"Laporkan panggilan tak diinginkan ke regulator AS" }
+  ];
+
+  // type: "lookup" (butuh nomor) | "guide" (modal panduan) | "report" (situs resmi, tanpa nomor)
+  var TOOLS = [
+    { id:"truecaller", name:"Truecaller", mono:"TC", cat:"spam", type:"lookup", kind:"Aplikasi / Web",
+      desc:"Identifikasi panggilan spam dari database global Truecaller — lihat nama pemilik dan label spam yang dilaporkan pengguna lain.",
+      note:"Pencarian web Truecaller meminta sign-in terlebih dahulu.",
+      domain:"truecaller.com",
+      url:function(n){
+        if(n.cc==="62") return "https://www.truecaller.com/search/id/"+n.digits;
+        if(n.cc==="1")  return "https://www.truecaller.com/search/us/"+n.digits;
+        return null;
+      }},
+    { id:"hiya", name:"Hiya", mono:"HI", cat:"spam", type:"guide", kind:"Aplikasi",
+      desc:"Deteksi panggilan mencurigakan dengan label identitas dan risiko (fraud, spam, telemarketing) sebelum kamu mengangkat.",
+      note:"Hiya tidak menyediakan pencarian web publik — cek nomor lewat aplikasinya.",
+      domain:"hiya.com",
+      guide:{
+        steps:[
+          "Pasang aplikasi resmi Hiya dari Google Play / App Store (tautan di bawah), lalu jadikan Hiya sebagai aplikasi identifikasi penelepon & pemblokir spam di pengaturan HP.",
+          "Buka Hiya dan masuk ke tab Keypad / Lookup.",
+          "Ketik nomor dalam format internasional (mis. +6281234567890) lalu cari.",
+          "Baca label identitas dan tingkat risikonya: Fraud / Spam / Nuisance berarti banyak laporan negatif; nama bisnis terverifikasi berarti penelepon terdaftar resmi."
+        ],
+        note:"Catatan: pencarian nomor (reverse lookup) di Hiya mungkin memerlukan langganan Premium, tergantung wilayah dan versi aplikasi.",
+        links:[
+          {label:"Situs resmi Hiya", href:"https://www.hiya.com/"},
+          {label:"Google Play", href:"https://play.google.com/store/apps/details?id=com.webascender.callerid"},
+          {label:"App Store", href:"https://apps.apple.com/app/id986999874"}
+        ]}},
+    { id:"shouldianswer", name:"Should I Answer?", mono:"SA", cat:"spam", type:"lookup", kind:"Aplikasi / Web",
+      desc:"Penilaian spam berbasis komunitas — rating positif/negatif dan komentar pengguna yang pernah ditelepon nomor ini.",
+      domain:"shouldianswer.com",
+      url:function(n){
+        if(n.cc==="1") return "https://www.shouldianswer.com/phone-number/"+n.national;
+        return "https://www.shouldianswer.com/phone-number/"+n.digits;
+      }},
+    { id:"tellows", name:"tellows", mono:"TL", cat:"spam", type:"lookup", kind:"Web",
+      desc:"Cek reputasi nomor telepon terkait spam, telemarketing, dan penipuan, lengkap dengan skor tellows dan komentar pelapor.",
+      domain:"tellows.com",
+      url:function(n){ return "https://www.tellows.com/num/"+n.e164; }},
+    { id:"whocallsme", name:"WhoCallsMe", mono:"WC", cat:"spam", type:"lookup", kind:"Web",
+      desc:"Laporan panggilan dari komunitas — cari siapa yang menelepon dan baca pengalaman orang lain dengan nomor yang sama.",
+      domain:"whocallsme.com",
+      url:function(n){ return "https://whocallsme.com/Phone-Number.aspx/"+n.digits; }},
+    { id:"googlephone", name:"Google Phone", mono:"GP", cat:"builtin", type:"guide", kind:"Fitur Bawaan HP",
+      desc:"Peringatan panggilan spam bawaan aplikasi Telepon Google — label “Suspected spam caller” dan filter otomatis.",
+      domain:"support.google.com",
+      guide:{
+        steps:[
+          "Buka aplikasi Telepon (Phone) di HP Android kamu.",
+          "Ketuk menu ⋮ (tiga titik) → Setelan / Settings → Spam dan Layar Panggilan (Spam and Call Screen).",
+          "Aktifkan “Lihat ID penelepon & spam” (See caller and spam ID) agar nomor tak dikenal diberi label.",
+          "Aktifkan juga “Filter panggilan spam” (Filter spam calls) supaya panggilan spam terdeteksi langsung dibisukan / masuk voicemail.",
+          "Untuk mengecek nomor tertentu: buka Terbaru (Recents), tekan lama nomornya, lalu pilih Blokir / laporkan spam (Block/report spam) untuk melihat status dan melaporkannya."
+        ],
+        note:"Ketersediaan Call Screen dan filter spam bervariasi menurut perangkat, wilayah, dan operator.",
+        links:[
+          {label:"Bantuan resmi Google", href:"https://support.google.com/phoneapp/answer/3459196"}
+        ]}},
+    { id:"samsung", name:"Samsung Smart Call", mono:"SS", cat:"builtin", type:"guide", kind:"Fitur Bawaan HP",
+      desc:"Peringatan dugaan spam pada perangkat Samsung — identifikasi penelepon dan pemblokiran spam/scam otomatis.",
+      domain:"samsung.com",
+      guide:{
+        steps:[
+          "Buka aplikasi Telepon (Phone) di HP Samsung kamu.",
+          "Ketuk menu ⋮ (tiga titik) → Setelan / Settings.",
+          "Aktifkan “ID penelepon dan perlindungan spam” (Caller ID and spam protection).",
+          "Aktifkan juga “Blokir panggilan spam dan scam” (Block spam and scam calls), lalu pilih tingkat pemblokiran yang kamu mau.",
+          "Untuk mengecek nomor tertentu: buka Terbaru (Recents) dan lihat label peringatan pada nomor tersebut; tekan lama untuk memblokir atau melaporkan."
+        ],
+        note:"Ketersediaan Smart Call bervariasi menurut model, wilayah, dan operator — sebagian perangkat memakai penyedia data yang berbeda.",
+        links:[]}},
+    { id:"ftc", name:"FTC Do Not Call", mono:"FTC", cat:"report", type:"report", kind:"Pelaporan Resmi · AS",
+      desc:"Pelaporan panggilan yang tidak diinginkan ke Federal Trade Commission AS, termasuk pelanggaran daftar Do Not Call.",
+      note:"Khusus nomor AS. Bisa dibuka tanpa memasukkan nomor.",
+      domain:"donotcall.gov",
+      url:function(){ return "https://www.donotcall.gov/report.html"; }},
+    { id:"fcc", name:"FCC Consumer Complaints", mono:"FCC", cat:"report", type:"report", kind:"Pelaporan Resmi · AS",
+      desc:"Laporan keluhan panggilan tidak diinginkan (robocall, spoofing, telemarketing ilegal) ke Federal Communications Commission AS.",
+      note:"Khusus nomor AS. Bisa dibuka tanpa memasukkan nomor.",
+      domain:"consumercomplaints.fcc.gov",
+      url:function(){ return "https://consumercomplaints.fcc.gov/hc/en-us"; }}
+  ];
+
+  /* ================= Normalisasi nomor ================= */
+  // Mengembalikan null bila kosong, atau objek:
+  // { e164, digits (tanpa +), cc, national (digit nasional), country: 'ID'|'US'|'OTHER' }
+  function normalize(raw, defaultCc){
+    if(!raw) return null;
+    var s = String(raw).trim().replace(/[\s\-().]/g,"");
+    if(!s) return null;
+    var digits;
+    if(s.charAt(0)==="+"){
+      digits = s.slice(1).replace(/\D/g,"");
+    } else {
+      var d = s.replace(/\D/g,"");
+      if(!d) return null;
+      if(d.indexOf("00")===0){
+        digits = d.slice(2);
+      } else if(d.charAt(0)==="0"){
+        // 0812… dengan default +62 → +62812… ; untuk default +1, buang 0 trunk lalu tambah 1
+        digits = defaultCc + d.slice(1);
+      } else if(d.indexOf("62")===0 && d.length>=11){
+        digits = d;                       // sudah internasional Indonesia
+      } else if(d.charAt(0)==="1" && d.length===11){
+        digits = d;                       // sudah internasional AS
+      } else {
+        digits = defaultCc + d;           // nomor nasional tanpa 0 / tanpa kode negara
+      }
+    }
+    if(!digits) return null;
+    var cc, national, country;
+    if(digits.indexOf("62")===0){ cc="62"; national=digits.slice(2); country="ID"; }
+    else if(digits.charAt(0)==="1"){ cc="1"; national=digits.slice(1); country="US"; }
+    else { cc=""; national=digits; country="OTHER"; }
+    return { e164:"+"+digits, digits:digits, cc:cc, national:national, country:country };
+  }
+
+  function nationalFormat(n){
+    if(n.country==="ID"){
+      var d = "0"+n.national;
+      return d.replace(/(\d{4})(?=\d)/g,"$1-");
+    }
+    if(n.country==="US" && n.national.length===10){
+      return "("+n.national.slice(0,3)+") "+n.national.slice(3,6)+"-"+n.national.slice(6);
+    }
+    return n.e164;
+  }
+
+  function validity(n){
+    if(n.country==="ID"){
+      if(n.national.charAt(0)==="8" && n.national.length>=9 && n.national.length<=13)
+        return {level:"ok", label:"Format seluler ID valid", sub:"+62 8xx · "+n.national.length+" digit nasional"};
+      if(n.national.charAt(0)!=="8")
+        return {level:"warn", label:"Bukan pola seluler ID", sub:"tidak diawali 8 — mungkin nomor tetap/kantor"};
+      return {level:"bad", label:"Panjang tidak wajar", sub:"seluler ID umumnya 9–13 digit setelah +62"};
+    }
+    if(n.country==="US"){
+      if(n.national.length!==10)
+        return {level:"bad", label:"Panjang tidak wajar", sub:"nomor AS harus 10 digit, ini "+n.national.length+" digit"};
+      if(!/^[2-9]/.test(n.national))
+        return {level:"bad", label:"Kode area tidak valid", sub:"kode area AS diawali digit 2–9"};
+      return {level:"ok", label:"Format nomor AS valid", sub:"10 digit · kode area "+n.national.slice(0,3)};
+    }
+    if(n.digits.length>=7 && n.digits.length<=15)
+      return {level:"warn", label:"Format internasional umum", sub:"di luar +62/+1 — validitas detail tidak dicek"};
+    return {level:"bad", label:"Terlalu pendek/panjang", sub:"format internasional umumnya 7–15 digit"};
+  }
+
+  // Penanda pola lokal — BUKAN skor spam.
+  function heuristicFlags(n){
+    var flags = [];
+    if(n.country==="US" && n.national.length===10){
+      var area = n.national.slice(0,3), exch = n.national.slice(3,6);
+      if(["800","888","877","866","855","844","833"].indexOf(area)>=0) flags.push("Toll-free AS (1-"+area+")");
+      if(area==="900") flags.push("Nomor premium 1-900 (berbayar)");
+      if(exch==="555") flags.push("Pola 555 (sering nomor fiktif/contoh)");
+    }
+    var d = n.national;
+    if(/(\d)\1{5,}/.test(d)) flags.push("Digit berulang panjang");
+    else if(d.length>=7){
+      var counts={}, max=0;
+      for(var i=0;i<d.length;i++){ counts[d[i]]=(counts[d[i]]||0)+1; if(counts[d[i]]>max)max=counts[d[i]]; }
+      if(max/d.length>=0.7) flags.push("Didominasi satu digit");
+    }
+    if(/012345|123456|234567|345678|456789|987654|876543|765432|654321|543210/.test(d))
+      flags.push("Urutan digit berurutan");
+    return flags;
+  }
+
+  /* ================= State & elemen ================= */
+  var phoneEl = document.getElementById("phone");
+  var ccEl = document.getElementById("cc");
+  var clearBtn = document.getElementById("clearBtn");
+  var activeFilter = "all";
+  var selected = {};   // id -> true (hanya di memori sesi ini)
+  var current = null;  // hasil normalisasi terakhir
+
+  var catalogEl = document.getElementById("catalog");
+  var filtersEl = document.getElementById("filters");
+
+  function esc(s){ return String(s).replace(/[&<>"']/g,function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+
+  /* ================= Render filter & kartu ================= */
+  function renderFilters(){
+    var html = "";
+    var all = [{id:"all",name:"Semua Tool",count:TOOLS.length}].concat(CATEGORIES.map(function(c){
+      return {id:c.id,name:c.name.replace(/ \(.*\)$/,""),count:TOOLS.filter(function(t){return t.cat===c.id;}).length};
+    }));
+    all.forEach(function(f){
+      html += '<button type="button" class="chip" data-filter="'+f.id+'" aria-pressed="'+(activeFilter===f.id)+'">'
+            + esc(f.name) + '<span class="n">'+f.count+'</span></button>';
+    });
+    filtersEl.innerHTML = html;
+    Array.prototype.forEach.call(filtersEl.querySelectorAll(".chip"),function(chip){
+      chip.addEventListener("click",function(){
+        activeFilter = chip.getAttribute("data-filter");
+        renderFilters(); applyFilter();
+      });
+    });
+  }
+
+  function renderCatalog(){
+    var html = "";
+    CATEGORIES.forEach(function(cat){
+      html += '<section class="cat" data-cat="'+cat.id+'">'
+            +   '<div class="cat-head"><h3>'+esc(cat.name)+'</h3><p>'+esc(cat.desc)+'</p></div>'
+            +   '<div class="grid">';
+      TOOLS.filter(function(t){return t.cat===cat.id;}).forEach(function(t){
+        var isGuide = t.type==="guide";
+        html += '<article class="card" id="card-'+t.id+'">'
+              +   '<div class="card-top">'
+              +     '<div class="mono-badge" aria-hidden="true">'+esc(t.mono)+'</div>'
+              +     '<div><h4>'+esc(t.name)+'</h4><div class="kind">'+esc(t.kind)+'</div></div>'
+              +     '<label class="pick" title="Pilih '+esc(t.name)+'">'
+              +       '<input type="checkbox" data-tool="'+t.id+'" aria-label="Pilih tool '+esc(t.name)+'" />'
+              +     '</label>'
+              +   '</div>'
+              +   '<p class="desc">'+esc(t.desc)+'</p>'
+              +   (t.note ? '<p class="note">'+esc(t.note)+'</p>' : '')
+              +   '<div class="domain">'+esc(t.domain)+'</div>'
+              +   (isGuide
+                    ? '<button type="button" class="btn" data-guide="'+t.id+'">Lihat Panduan</button>'
+                    : '<a class="btn" data-open="'+t.id+'" href="#" target="_blank" rel="noopener noreferrer">Buka Pencarian / Situs ↗</a>')
+              + '</article>';
+      });
+      html += '</div></section>';
+    });
+    catalogEl.innerHTML = html;
+
+    Array.prototype.forEach.call(catalogEl.querySelectorAll('input[type="checkbox"][data-tool]'),function(cb){
+      cb.addEventListener("change",function(){
+        var id = cb.getAttribute("data-tool");
+        if(cb.checked) selected[id]=true; else delete selected[id];
+        document.getElementById("card-"+id).classList.toggle("selected",cb.checked);
+        updateSelectionUI();
+      });
+    });
+    Array.prototype.forEach.call(catalogEl.querySelectorAll("[data-guide]"),function(btn){
+      btn.addEventListener("click",function(){
+        var t = toolById(btn.getAttribute("data-guide"));
+        openGuideModal([t]);
+      });
+    });
+    Array.prototype.forEach.call(catalogEl.querySelectorAll("[data-open]"),function(a){
+      a.addEventListener("click",function(ev){
+        var t = toolById(a.getAttribute("data-open"));
+        if(t.type==="lookup" && !requireNumber(t)){ ev.preventDefault(); return; }
+        if(t.type==="lookup" && current && !t.url(current)){
+          ev.preventDefault();
+          toast(t.name+" web hanya mendukung nomor +62 / +1 di hub ini.", true);
+        }
+      });
+    });
+  }
+
+  function toolById(id){ for(var i=0;i<TOOLS.length;i++) if(TOOLS[i].id===id) return TOOLS[i]; return null; }
+
+  function applyFilter(){
+    Array.prototype.forEach.call(catalogEl.querySelectorAll(".cat"),function(sec){
+      sec.classList.toggle("hidden", activeFilter!=="all" && sec.getAttribute("data-cat")!==activeFilter);
+    });
+  }
+
+  /* ================= Preview & tautan kartu ================= */
+  function refresh(){
+    current = normalize(phoneEl.value, ccEl.value);
+    clearBtn.classList.toggle("show", phoneEl.value.length>0);
+
+    var e164El=document.getElementById("pvE164"), natEl=document.getElementById("pvNational"),
+        ctryEl=document.getElementById("pvCountry"), digEl=document.getElementById("pvDigits"),
+        stEl=document.getElementById("pvStatus"), stSub=document.getElementById("pvStatusSub"),
+        flagsEl=document.getElementById("pvFlags");
+
+    if(!current){
+      e164El.textContent="—"; e164El.className="val empty";
+      natEl.textContent="—"; natEl.className="val empty";
+      ctryEl.textContent="menunggu nomor"; digEl.innerHTML="&nbsp;";
+      stEl.textContent="Menunggu nomor"; stEl.className="status";
+      stSub.textContent="cek pola dasar, bukan cek aktif/tidak";
+      flagsEl.innerHTML='<span class="flag none">—</span>';
+    } else {
+      e164El.textContent=current.e164; e164El.className="val";
+      natEl.textContent=nationalFormat(current); natEl.className="val";
+      ctryEl.textContent = current.country==="ID" ? "Indonesia (+62)"
+                         : current.country==="US" ? "Amerika Serikat (+1)"
+                         : "Kode negara lain";
+      digEl.textContent = current.digits.length+" digit total";
+      var v = validity(current);
+      stEl.textContent=v.label; stEl.className="status "+v.level;
+      stSub.textContent=v.sub;
+      var flags = heuristicFlags(current);
+      flagsEl.innerHTML = flags.length
+        ? flags.map(function(f){return '<span class="flag">'+esc(f)+'</span>';}).join("")
+        : '<span class="flag none">Tidak ada pola mencolok — bukan jaminan aman</span>';
+    }
+
+    // Perbarui href tombol web sesuai nomor saat ini
+    Array.prototype.forEach.call(catalogEl.querySelectorAll("[data-open]"),function(a){
+      var t = toolById(a.getAttribute("data-open"));
+      var href = "#", disabled = false;
+      if(t.type==="report"){ href = t.url(null); }
+      else if(current){ var u = t.url(current); if(u) href=u; else disabled=true; }
+      else disabled = true;
+      a.setAttribute("href",href);
+      if(disabled) a.setAttribute("aria-disabled","true"); else a.removeAttribute("aria-disabled");
+    });
+    updateSelectionUI();
+  }
+
+  function requireNumber(t){
+    if(current && current.digits.length>=7) return true;
+    toast("Masukkan nomor dulu untuk memakai "+(t?t.name:"tool pencarian")+".", true);
+    phoneEl.focus();
+    phoneEl.scrollIntoView({behavior:"smooth",block:"center"});
+    return false;
+  }
+
+  /* ================= Seleksi ================= */
+  function selectedTools(){ return TOOLS.filter(function(t){return selected[t.id];}); }
+
+  function updateSelectionUI(){
+    var sel = selectedTools();
+    document.getElementById("selCount").innerHTML = "<b>"+sel.length+"</b> tool terpilih";
+    var runBtn = document.getElementById("runBtn");
+    runBtn.disabled = sel.length===0;
+    runBtn.textContent = sel.length ? "Jalankan "+sel.length+" Tool Terpilih" : "Jalankan Tool Terpilih";
+    document.getElementById("barTitle").textContent =
+      sel.length ? sel.length+" tool terpilih" : "Belum ada tool terpilih";
+    document.getElementById("barSub").textContent = sel.length
+      ? sel.map(function(t){return t.name;}).join(" · ")
+      : "Centang tool di kartu, atau tekan Select All";
+  }
+
+  document.getElementById("selectAllBtn").addEventListener("click",function(){
+    var n=0;
+    TOOLS.forEach(function(t){
+      if(activeFilter!=="all" && t.cat!==activeFilter) return;  // hormati filter aktif
+      selected[t.id]=true; n++;
+      var cb = catalogEl.querySelector('input[data-tool="'+t.id+'"]');
+      if(cb) cb.checked=true;
+      document.getElementById("card-"+t.id).classList.add("selected");
+    });
+    updateSelectionUI();
+    toast(n+" tool dipilih"+(activeFilter!=="all"?" (kategori yang sedang ditampilkan)":"")+".");
+  });
+
+  document.getElementById("resetBtn").addEventListener("click",function(){
+    selected = {};
+    Array.prototype.forEach.call(catalogEl.querySelectorAll('input[type="checkbox"][data-tool]'),function(cb){ cb.checked=false; });
+    Array.prototype.forEach.call(catalogEl.querySelectorAll(".card.selected"),function(c){ c.classList.remove("selected"); });
+    updateSelectionUI();
+    toast("Pilihan tool direset.");
+  });
+
+  /* ================= Copy & clear ================= */
+  document.getElementById("copyBtn").addEventListener("click",function(){
+    if(!current){ toast("Belum ada nomor untuk disalin.", true); phoneEl.focus(); return; }
+    var text = current.e164;
+    function done(){ toast("Nomor terformat disalin: "+text); }
+    function fallback(){
+      var ta=document.createElement("textarea");
+      ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand("copy"); done(); }
+      catch(e){ toast("Gagal menyalin — salin manual: "+text, true); }
+      document.body.removeChild(ta);
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done,fallback);
+    } else fallback();
+  });
+
+  clearBtn.addEventListener("click",function(){
+    phoneEl.value=""; refresh(); phoneEl.focus();
+  });
+  phoneEl.addEventListener("input",refresh);
+  ccEl.addEventListener("change",refresh);
+
+  /* ================= Modal panduan ================= */
+  var overlay=document.getElementById("overlay"),
+      modalTitle=document.getElementById("modalTitle"),
+      modalBody=document.getElementById("modalBody"),
+      lastFocus=null;
+
+  function guideHTML(t){
+    var g=t.guide, h='<div class="guide"><div class="g-kind">'+esc(t.kind)+'</div><h4>'+esc(t.name)+'</h4><ol>';
+    g.steps.forEach(function(s){ h+="<li>"+esc(s)+"</li>"; });
+    h+="</ol>";
+    if(current) h+='<p class="g-note" style="color:var(--muted)">Nomor yang sedang kamu cek: <strong style="font-family:var(--mono);color:var(--text)">'+esc(current.e164)+'</strong> — ketik format ini di aplikasi bila diminta.</p>';
+    if(g.note) h+='<p class="g-note">'+esc(g.note)+"</p>";
+    if(g.links && g.links.length){
+      h+='<div class="g-links">'+g.links.map(function(l){
+        return '<a class="btn" href="'+esc(l.href)+'" target="_blank" rel="noopener noreferrer">'+esc(l.label)+' ↗</a>';
+      }).join("")+"</div>";
+    }
+    return h+"</div>";
+  }
+
+  function openModal(title, bodyHTML){
+    document.getElementById("toast").className="toast";
+    lastFocus=document.activeElement;
+    modalTitle.textContent=title;
+    modalBody.innerHTML=bodyHTML;
+    overlay.classList.add("open");
+    document.getElementById("modalClose").focus();
+  }
+  function closeModal(){
+    overlay.classList.remove("open");
+    if(lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  function openGuideModal(tools){
+    openModal(tools.length===1 ? "Panduan: "+tools[0].name : "Panduan tool terpilih",
+              tools.map(guideHTML).join(""));
+  }
+  document.getElementById("modalClose").addEventListener("click",closeModal);
+  overlay.addEventListener("click",function(ev){ if(ev.target===overlay) closeModal(); });
+  document.addEventListener("keydown",function(ev){
+    if(ev.key==="Escape" && overlay.classList.contains("open")) closeModal();
+  });
+
+  /* ================= Jalankan tool terpilih ================= */
+  document.getElementById("runBtn").addEventListener("click",function(){
+    var sel = selectedTools();
+    if(!sel.length) return;
+
+    var lookups = sel.filter(function(t){return t.type==="lookup";});
+    if(lookups.length && !requireNumber(lookups[0])) return;
+
+    var webTools = sel.filter(function(t){return t.type!=="guide";});
+    var guideTools = sel.filter(function(t){return t.type==="guide";});
+    var opened=[], blocked=[], unsupported=[];
+
+    webTools.forEach(function(t){
+      var u = t.type==="report" ? t.url(null) : t.url(current);
+      if(!u){ unsupported.push(t); return; }
+      var win = window.open(u,"_blank");
+      if(win){ try{ win.opener=null; }catch(e){} opened.push(t); }
+      else blocked.push({tool:t,url:u});
+    });
+
+    if(blocked.length || guideTools.length || unsupported.length){
+      var html="";
+      if(blocked.length){
+        html+='<div class="guide"><h4>Sebagian tab diblokir popup blocker</h4>'
+            + '<p style="color:var(--muted);font-size:14.5px;margin:8px 0">Browser menahan tab baru yang dibuka sekaligus. Klik tautan di bawah ini satu per satu, atau izinkan popup untuk halaman ini lalu jalankan lagi.</p>'
+            + '<div class="blocked-list">'
+            + blocked.map(function(b){
+                return '<a href="'+esc(b.url)+'" target="_blank" rel="noopener noreferrer">'+esc(b.tool.name)+' ↗<span>'+esc(b.tool.domain)+'</span></a>';
+              }).join("")
+            + "</div></div>";
+      }
+      if(unsupported.length){
+        html+='<div class="guide"><h4>Tidak didukung untuk kode negara ini</h4>'
+            + '<p style="color:var(--muted);font-size:14.5px;margin:8px 0">'
+            + unsupported.map(function(t){return esc(t.name);}).join(", ")
+            + ' web hanya mendukung nomor +62 / +1 di hub ini.</p></div>';
+      }
+      html += guideTools.map(guideHTML).join("");
+      openModal(guideTools.length ? "Panduan & hasil menjalankan tool" : "Hasil menjalankan tool", html);
+    }
+    if(opened.length){
+      toast(opened.length+" tool dibuka di tab baru: "+opened.map(function(t){return t.name;}).join(", ")+".");
+    }
+  });
+
+  /* ================= Toast ================= */
+  var toastEl=document.getElementById("toast"), toastTimer=null;
+  function toast(msg,isErr){
+    toastEl.textContent=msg;
+    toastEl.className="toast show"+(isErr?" err":"");
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(function(){ toastEl.className="toast"; },3600);
+  }
+
+  /* ================= Init ================= */
+  renderFilters();
+  renderCatalog();
+  applyFilter();
+  refresh();
+})();
+</script>
+</body>
+</html>
